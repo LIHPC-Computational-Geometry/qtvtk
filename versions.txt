@@ -1,5 +1,12 @@
 A FAIRE : tester le vtkIntersectionPolyDataFilter de VTK 7, voir si de base il propose les services attendus (Inner, ...).
 
+Version 8.14.0 : 07/12/26
+================
+
+Classes QtVtkLookupTableWidget et QtVtkLookupTableDialog de paramétrage d'une table de couleurs.
+Exemple d'utilisation : src/lookup_table
+
+
 Version 8.13.0 : 06/12/26
 ================
 
