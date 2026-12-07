@@ -1,4 +1,6 @@
 #include "QtVtk/QtVtkLookupTableWidget.h"
+#include <QtUtil/QtMessageBox.h>
+#include <QtUtil/QtUnicodeHelper.h>
 #include <TkUtil/Exception.h>
 
 #include <QFormLayout>
@@ -16,6 +18,8 @@
 using namespace TkUtil;
 using namespace std;
 
+static const    Charset charset ("àéèùô");
+USE_ENCODING_AUTODETECTION
 
 // =================================================================================================================================
 //                                        LA CLASSE QtVtkLookupTableWidget::VtkLookupTable
@@ -301,61 +305,90 @@ vtkSmartPointer<vtkLookupTable> QtVtkLookupTableWidget::getLookupTable ( ) const
 
 void QtVtkLookupTableWidget::setLookupTable (vtkSmartPointer<vtkLookupTable> lookupTable)
 {
-    if (!lookupTable)
-		return;
+	assert (0 != _numColorsSpinBox);
+	assert (0 != _rampComboBox);
+	assert (0 != _scaleComboBox);
+	assert (0 != _minSpinBox);
+	assert (0 != _maxSpinBox);
+	assert (0 != _paletteComboBox);
+	assert (0 != _invertCheckBox);
 
-    _lookupTable->DeepCopy (lookupTable);
-
-	const QSignalBlocker b0 (_paletteComboBox);
-    const QSignalBlocker b1 (_numColorsSpinBox);
-    const QSignalBlocker b2 (_rampComboBox);
-    const QSignalBlocker b3 (_scaleComboBox);
-    const QSignalBlocker b4 (_minSpinBox);
-    const QSignalBlocker b5 (_maxSpinBox);
-    const QSignalBlocker b6 (_invertCheckBox);
-
-	// Rem : en VTK >= 9 il sera preferable d'utiliser lut->GetInformation()->Set(A_KEY, "TableDeCouleursTemperature")
-	// et if (lut->GetInformation()->Has(MON_NOM_KEY)) keyname = lut->GetInformation()->Get(A_KEY);
-	vtkIdType	idx	= lookupTable->GetAnnotatedValueIndex (QtVtkLookupTableWidget::VtkLookupTable::paletteType);
-	if (-1 != idx)
+	try
 	{
-		vtkStdString	type	= lookupTable->GetAnnotation (idx);
-		if (false == type.empty ( ))
+		if (!lookupTable)
+			return;
+
+		_lookupTable->DeepCopy (lookupTable);
+
+		const QSignalBlocker b0 (_paletteComboBox);
+		const QSignalBlocker b1 (_numColorsSpinBox);
+		const QSignalBlocker b2 (_rampComboBox);
+		const QSignalBlocker b3 (_scaleComboBox);
+		const QSignalBlocker b4 (_minSpinBox);
+		const QSignalBlocker b5 (_maxSpinBox);
+		const QSignalBlocker b6 (_invertCheckBox);
+
+		// Rem : en VTK >= 9 il sera preferable d'utiliser lut->GetInformation()->Set(A_KEY, "TableDeCouleursTemperature")
+		// et if (lut->GetInformation()->Has(MON_NOM_KEY)) keyname = lut->GetInformation()->Get(A_KEY);
+		vtkIdType	idx	= lookupTable->GetAnnotatedValueIndex (QtVtkLookupTableWidget::VtkLookupTable::paletteType);
+		if (-1 != idx)
 		{
-			cout << __FILE__ << ' ' << __LINE__ << " LUT HAS INFO " << QtVtkLookupTableWidget::VtkLookupTable::paletteType << " : " << type << endl;
-			if (type == QtVtkLookupTableWidget::VtkLookupTable::rainbowType)
-				_paletteComboBox->setCurrentIndex (0);
-			else if (type == QtVtkLookupTableWidget::VtkLookupTable::coolToWarmType)
-				_paletteComboBox->setCurrentIndex (1);
-			else if (type == QtVtkLookupTableWidget::VtkLookupTable::viridisType)
-				_paletteComboBox->setCurrentIndex (2);
-			else if (type == QtVtkLookupTableWidget::VtkLookupTable::plasmaType)
-				_paletteComboBox->setCurrentIndex (3);
-			else if (type == QtVtkLookupTableWidget::VtkLookupTable::grayScaleType)
-				_paletteComboBox->setCurrentIndex (4);
-		}	// if (false == type.empty ( ))
-	}	// if (-1 != idx)
-	idx	= lookupTable->GetAnnotatedValueIndex (QtVtkLookupTableWidget::VtkLookupTable::inversion);
-	if (-1 != idx)
-	{
-		vtkStdString	inversion	= lookupTable->GetAnnotation (idx);
-		_invertCheckBox->setChecked (!inversion.empty ( ));
-	}	// if (-1 != idx)
-    _numColorsSpinBox->setValue (_lookupTable->GetNumberOfTableValues ( ));
-    _rampComboBox->setCurrentIndex (_rampComboBox->findData (_lookupTable->GetRamp ( )));
-    _scaleComboBox->setCurrentIndex (_scaleComboBox->findData (_lookupTable->GetScale ( )));
-    double range [2]	= { 0., 0. };
-    _lookupTable->GetTableRange (range);
-    _minSpinBox->setValue (range[0]);
-    _maxSpinBox->setValue (range[1]);
+			vtkStdString	type	= lookupTable->GetAnnotation (idx);
+			if (false == type.empty ( ))
+			{
+				if (type == QtVtkLookupTableWidget::VtkLookupTable::rainbowType)
+					_paletteComboBox->setCurrentIndex (0);
+				else if (type == QtVtkLookupTableWidget::VtkLookupTable::coolToWarmType)
+					_paletteComboBox->setCurrentIndex (1);
+				else if (type == QtVtkLookupTableWidget::VtkLookupTable::viridisType)
+					_paletteComboBox->setCurrentIndex (2);
+				else if (type == QtVtkLookupTableWidget::VtkLookupTable::plasmaType)
+					_paletteComboBox->setCurrentIndex (3);
+				else if (type == QtVtkLookupTableWidget::VtkLookupTable::grayScaleType)
+					_paletteComboBox->setCurrentIndex (4);
+			}	// if (false == type.empty ( ))
+		}	// if (-1 != idx)
+		idx	= lookupTable->GetAnnotatedValueIndex (QtVtkLookupTableWidget::VtkLookupTable::inversion);
+		if (-1 != idx)
+		{
+			vtkStdString	inversion	= lookupTable->GetAnnotation (idx);
+			_invertCheckBox->setChecked (!inversion.empty ( ));
+		}	// if (-1 != idx)
+		_numColorsSpinBox->setValue (_lookupTable->GetNumberOfTableValues ( ));
+		_rampComboBox->setCurrentIndex (_rampComboBox->findData (_lookupTable->GetRamp ( )));
+		_scaleComboBox->setCurrentIndex (_scaleComboBox->findData (_lookupTable->GetScale ( )));
+		double range [2]	= { 0., 0. };
+		_lookupTable->GetTableRange (range);
+		_minSpinBox->setValue (range[0]);
+		_maxSpinBox->setValue (range[1]);
 
-    updatePreview ( );
+		updatePreview ( );
+	}
+	catch (const Exception& exc)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : " << exc.getFullMessage ( ); 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
+	catch (const exception& e)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : " << e.what ( ); 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
+	catch (...)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : erreur non documentée."; 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
 }	// QtVtkLookupTableWidget::setLookupTable
 
 
 void QtVtkLookupTableWidget::resizeEvent (QResizeEvent* event)
 {
 	assert (0 != _previewLabel);
+	
     QWidget::resizeEvent (event);
     if (true == isVisible ( ))
     {
@@ -370,72 +403,124 @@ void QtVtkLookupTableWidget::resizeEvent (QResizeEvent* event)
 
 void QtVtkLookupTableWidget::parametersChangedCallback ( )
 {
-    if (!_lookupTable) return;
+	assert (0 != _numColorsSpinBox);
+	assert (0 != _rampComboBox);
+	assert (0 != _scaleComboBox);
+	assert (0 != _minSpinBox);
+	assert (0 != _maxSpinBox);
+	assert (0 != _paletteComboBox);
+	assert (0 != _invertCheckBox);
+	
+	try
+	{
+		if (!_lookupTable)
+			return;
 
-    int		numColors	= _numColorsSpinBox->value ( );
-    int		ramp		= _rampComboBox->currentData ( ).toInt ( );
-    int		scale		= _scaleComboBox->currentData ( ).toInt ( );
-    double	minVal		= _minSpinBox->value ( );
-    double	maxVal		= _maxSpinBox->value ( );
-    auto	palette		= static_cast<QtVtkLookupTableWidget::VtkLookupTable::Palette>(_paletteComboBox->currentData ( ).toInt ( ));
-    bool	invert		= _invertCheckBox->isChecked ( );
+		int		numColors	= _numColorsSpinBox->value ( );
+		int		ramp		= _rampComboBox->currentData ( ).toInt ( );
+		int		scale		= _scaleComboBox->currentData ( ).toInt ( );
+		double	minVal		= _minSpinBox->value ( );
+		double	maxVal		= _maxSpinBox->value ( );
+		auto	palette		= static_cast<QtVtkLookupTableWidget::VtkLookupTable::Palette>(_paletteComboBox->currentData ( ).toInt ( ));
+		bool	invert		= _invertCheckBox->isChecked ( );
 
-    // Sécurité : VTK interdit les bornes <= 0 en échelle logarithmique
-    if (scale == VTK_SCALE_LOG10) 
-    {
-        if (minVal <= 0.0)
-        {
-            minVal = 1e-6;
-            const QSignalBlocker blocker (_minSpinBox);
-            _minSpinBox->setValue (minVal);
-        }	// if (minVal <= 0.0)
-        if (maxVal <= minVal)
-        {
-            maxVal = minVal * 10.0;
-            const QSignalBlocker blocker (_maxSpinBox);
-            _maxSpinBox->setValue (maxVal);
-        }	// if (maxVal <= minVal)
-    }	// if (scale == VTK_SCALE_LOG10)
+		// Sécurité : VTK interdit les bornes <= 0 en échelle logarithmique
+		if (scale == VTK_SCALE_LOG10) 
+		{
+			if (minVal <= 0.0)
+			{
+				minVal = 1e-6;
+				const QSignalBlocker blocker (_minSpinBox);
+				_minSpinBox->setValue (minVal);
+			}	// if (minVal <= 0.0)
+			if (maxVal <= minVal)
+			{
+				maxVal = minVal * 10.0;
+				const QSignalBlocker blocker (_maxSpinBox);
+				_maxSpinBox->setValue (maxVal);
+			}	// if (maxVal <= minVal)
+		}	// if (scale == VTK_SCALE_LOG10)
 
-    _lookupTable->SetNumberOfTableValues (numColors);
-    _lookupTable->SetRamp (ramp);
-    _lookupTable->SetScale (scale);
-    _lookupTable->SetTableRange (minVal, maxVal);
+		_lookupTable->SetNumberOfTableValues (numColors);
+		_lookupTable->SetRamp (ramp);
+		_lookupTable->SetScale (scale);
+		_lookupTable->SetTableRange (minVal, maxVal);
 
-	QtVtkLookupTableWidget::VtkLookupTable	lt (palette);
-	lt.rampType			= ramp;
-	lt.numColors		= numColors;
-	lt.scaleType		= scale;
-	lt.tableMinRange	= minVal;
-	lt.tableMaxRange	= maxVal;
-	lt.inverted			= invert;
-    lt.applyPalette (*_lookupTable);
+		QtVtkLookupTableWidget::VtkLookupTable	lt (palette);
+		lt.rampType			= ramp;
+		lt.numColors		= numColors;
+		lt.scaleType		= scale;
+		lt.tableMinRange	= minVal;
+		lt.tableMaxRange	= maxVal;
+		lt.inverted			= invert;
+		lt.applyPalette (*_lookupTable);
 
-    updatePreview ( );
+		updatePreview ( );
 
-    emit lookupTableChanged (*_lookupTable);
+		emit lookupTableChanged (*_lookupTable);
+	}
+	catch (const Exception& exc)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : " << exc.getFullMessage ( ); 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
+	catch (const exception& e)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : " << e.what ( ); 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
+	catch (...)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : erreur non documentée."; 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
 }	// QtVtkLookupTableWidget::parametersChangedCallback
 
 
 void QtVtkLookupTableWidget::updatePreview ( )
 {
-    if (!_lookupTable || !_previewLabel) return;
+	try
+	{
+		if (0 == _lookupTable || 0 == _previewLabel)
+			return;
 
-    int		width = std::max (100, _previewLabel->width ( ));
-    QImage	image (width, 1, QImage::Format_RGB32);
+		int		width = std::max (100, _previewLabel->width ( ));
+		QImage	image (width, 1, QImage::Format_RGB32);
 
-    double range[2] = {  0., 0. };
-    _lookupTable->GetTableRange (range);
+		double range[2] = {  0., 0. };
+		_lookupTable->GetTableRange (range);
 
-    for (int x = 0; x < width; ++x)
-    {
-        double ratio	= static_cast<double>(x) / (width - 1);
-        double val		= range [0] + ratio * (range [1] - range [0]);
+		for (int x = 0; x < width; ++x)
+		{
+			double ratio	= static_cast<double>(x) / (width - 1);
+			double val		= range [0] + ratio * (range [1] - range [0]);
 
-        // MapValue retourne un pointeur vers 4 unsigned char [R, G, B, A]
-        const unsigned char* rgba = _lookupTable->MapValue (val);
-        image.setPixel (x, 0, qRgb(rgba [0], rgba [1], rgba [2]));
-    }	// for (int x = 0; x < width; ++x)
+			// MapValue retourne un pointeur vers 4 unsigned char [R, G, B, A]
+			const unsigned char* rgba = _lookupTable->MapValue (val);
+			image.setPixel (x, 0, qRgb(rgba [0], rgba [1], rgba [2]));
+		}	// for (int x = 0; x < width; ++x)
 
-    _previewLabel->setPixmap (QPixmap::fromImage (image.scaled (_previewLabel->size ( ), Qt::IgnoreAspectRatio, Qt::FastTransformation)));
+		_previewLabel->setPixmap (QPixmap::fromImage (image.scaled (_previewLabel->size ( ), Qt::IgnoreAspectRatio, Qt::FastTransformation)));
+	}
+	catch (const Exception& exc)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : " << exc.getFullMessage ( ); 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
+	catch (const exception& e)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : " << e.what ( ); 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
+	catch (...)
+	{
+		UTF8String      message (charset);                         
+		message << "Impossibilité d'actualiser la palette de couleur : erreur non documentée."; 
+		QtMessageBox::displayErrorMessage (this, "Actualisation de la palette de couleur", message);
+	}
 }	// QtVtkLookupTableWidget::updatePreview

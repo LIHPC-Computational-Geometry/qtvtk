@@ -94,10 +94,9 @@ void QtLookupTableTestWidget::modifyLookupTableCallback ( )
 
 void QtLookupTableTestWidget::colorTableModifiedCallback (const vtkLookupTable& lookupTable)
 {
-	cout << "QtLookupTableTestWidget::colorTableModifiedCallback CALLED" << endl;
 	vtkLookupTable*	mapperLookupTable	= vtkLookupTable::SafeDownCast (_mapper->GetLookupTable ( ));
 	mapperLookupTable->DeepCopy ((vtkScalarsToColors*)&lookupTable);
-mapperLookupTable->PrintSelf (cout, *vtkIndent::New ( ));
+//mapperLookupTable->PrintSelf (cout, *vtkIndent::New ( ));
 	_graphicWidget->GetRenderWindow ( )->Render ( );
 }	// QtLookupTableTestWidget::colorTableModifiedCallback
 
