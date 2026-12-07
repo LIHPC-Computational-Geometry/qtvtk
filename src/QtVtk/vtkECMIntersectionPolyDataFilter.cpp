@@ -50,6 +50,9 @@
 #endif	// VTK_MAJOR_VERSION < 9
 // !CP new code
 
+#include <iostream>
+
+using namespace std;
 
 // CP : new code.	Valeur code VTK original : 1e-6
 double	vtkECMIntersectionPolyDataFilter::tolerance		= 1E-6;
@@ -400,7 +403,11 @@ int vtkECMIntersectionPolyDataFilter::Impl
   //
   vtkIdType inputNumPoints = input->GetPoints()->GetNumberOfPoints();
   vtkSmartPointer< vtkPoints > points = vtkSmartPointer< vtkPoints >::New();
+#if VTK_MAJOR_VERSION < 9
   points->Allocate(100);
+#else
+  points->Reserve(100);
+#endif	// VTK_MAJOR_VERSION < 9
   output->SetPoints(points);
 
   //
@@ -458,7 +465,12 @@ int vtkECMIntersectionPolyDataFilter::Impl
     vtkSmartPointer< vtkCellArray > newPolys =
       vtkSmartPointer< vtkCellArray >::New();
 
+#if VTK_MAJOR_VERSION < 9
     newPolys->EstimateSize(cells->GetNumberOfCells(),3);
+#else
+// A remplacer par newPolys->AllocateEstimate ( ) mais la suite procède par InsertNextCell ...
+// Donc a priori rien à estimer/allouer ...
+#endif	// VTK_MAJOR_VERSION < 9
     output->SetPolys(newPolys);
 
     vtkSmartPointer< vtkIdList > edgeNeighbors =
@@ -481,7 +493,11 @@ int vtkECMIntersectionPolyDataFilter::Impl
         }
 
       cellsToCheck->Reset();
+#if VTK_MAJOR_VERSION < 9
       cellsToCheck->Allocate(nptsX+1);
+#else
+	  cellsToCheck->Reserve(nptsX+1);
+#endif	// VTK_MAJOR_VERSION < 9
       cellsToCheck->InsertNextId(cellIdX);
 
       // Collect the cells relevant for splitting this cell.  If the
@@ -634,11 +650,12 @@ vtkCellArray* vtkECMIntersectionPolyDataFilter::Impl
     vtkIdType lineId = iterLower->second;
 #if VTK_MAJOR_VERSION < 9
     vtkIdType nLinePts, *linePtIds;
+    interLines->GetLines()->GetCell( 3*lineId, nLinePts, linePtIds );
 #else 	// #if VTK_MAJOR_VERSION < 9
 	vtkIdType nLinePts	= 0;
 	const vtkIdType*	linePtIds;
+	interLines->GetLines()->GetCellAtId( lineId, nLinePts, linePtIds );
 #endif	// #if VTK_MAJOR_VERSION < 9
-    interLines->GetLines()->GetCell( 3*lineId, nLinePts, linePtIds );
     lines->InsertNextCell(2);
     for (vtkIdType i = 0; i < nLinePts; i++)
       {
@@ -694,11 +711,12 @@ vtkCellArray* vtkECMIntersectionPolyDataFilter::Impl
         vtkIdType lineId = iterLower->second;
 #if VTK_MAJOR_VERSION < 9        
         vtkIdType nLinePts, *linePtIds;
+        interLines->GetLines()->GetCell( 3*lineId, nLinePts, linePtIds );
 #else 	// #if VTK_MAJOR_VERSION < 9
 		vtkIdType nLinePts	= 0;
 		const vtkIdType*	linePtIds;
+		interLines->GetLines()->GetCellAtId ( lineId, nLinePts, linePtIds );
 #endif	// #if VTK_MAJOR_VERSION < 9
-        interLines->GetLines()->GetCell( 3*lineId, nLinePts, linePtIds );
         for (vtkIdType k = 0; k < nLinePts; k++)
           {
           double t, closestPt[3];
@@ -753,13 +771,15 @@ vtkCellArray* vtkECMIntersectionPolyDataFilter::Impl
   vtkMath::Perpendiculars( n, v0, v1, 0.0 );
 
   // For each point on an edge, compute it's relative angle about n.
-  vtkSmartPointer< vtkIdTypeArray > edgePtIdList =
-    vtkSmartPointer< vtkIdTypeArray >::New();
+  vtkSmartPointer< vtkIdTypeArray > edgePtIdList = vtkSmartPointer< vtkIdTypeArray >::New();
+  vtkSmartPointer< vtkDoubleArray > angleList = vtkSmartPointer< vtkDoubleArray >::New();
+#if VTK_MAJOR_VERSION < 9
   edgePtIdList->Allocate( points->GetNumberOfPoints() );
-  vtkSmartPointer< vtkDoubleArray > angleList =
-    vtkSmartPointer< vtkDoubleArray >::New();
   angleList->Allocate( points->GetNumberOfPoints() );
-
+#else
+  edgePtIdList->ReserveValues( points->GetNumberOfPoints() );
+  angleList->ReserveValues( points->GetNumberOfPoints() );
+#endif	// VTK_MAJOR_VERSION < 9
   for ( vtkIdType ptId = 0; ptId < points->GetNumberOfPoints(); ptId++ )
     {
     double x[3], closestPt[3], t0, t1, t2;
@@ -881,7 +901,11 @@ vtkSmartPointer< vtkDelaunay2D > del2D = vtkSmartPointer< vtkDelaunay2D >::New()
 
   vtkCellArray *polys = del2D->GetOutput()->GetPolys();
   vtkCellArray *splitCells = vtkCellArray::New();
+#if VTK_MAJOR_VERSION < 9
   splitCells->Allocate( 3*polys->GetNumberOfCells() );
+#else
+  splitCells->AllocateExact( 3*polys->GetNumberOfCells(), 3 );
+#endif	// VTK_MAJOR_VERSION < 9
 
   // Renumber the point IDs.
 #if VTK_MAJOR_VERSION < 9   
@@ -999,11 +1023,12 @@ void vtkECMIntersectionPolyDataFilter::Impl
 
 #if VTK_MAJOR_VERSION < 9
       vtkIdType nLinePts, *linePtIds, newLinePtIds[2];
+      splitLines->GetLines()->GetCell( 3*lineId, nLinePts, linePtIds );
 #else 	// #if VTK_MAJOR_VERSION < 9
 		vtkIdType nLinePts, newLinePtIds[2];
 		const vtkIdType*	linePtIds;
+      splitLines->GetLines()->GetCellAtId ( lineId, nLinePts, linePtIds );
 #endif	// #if VTK_MAJOR_VERSION < 9   
-      splitLines->GetLines()->GetCell( 3*lineId, nLinePts, linePtIds );
       newLinePtIds[0] = linePtIds[0];
       newLinePtIds[1] = linePtIds[1];
 
@@ -1022,7 +1047,11 @@ void vtkECMIntersectionPolyDataFilter::Impl
           {
           newLinePtIds[1] = newPtId;
           }
+#if VTK_MAJOR_VERSION < 9
         splitLines->GetLines()->ReplaceCell( 3*lineId, nLinePts, newLinePtIds );
+#else
+		splitLines->GetLines()->ReplaceCellAtId( lineId, nLinePts, newLinePtIds );
+#endif	// VTK_MAJOR_VERSION < 9
         }
       firstSplit = false;
 
@@ -1048,7 +1077,11 @@ void vtkECMIntersectionPolyDataFilter::Impl
         if ( nbrCellIds->IsId( candidateCellId ) >= 0 )
           {
           vtkIdType nbrLineId = removalIterLower->second.LineId;
+#if VTK_MAJOR_VERSION < 9
           splitLines->GetLines()->GetCell( 3*nbrLineId, nLinePts, linePtIds );
+#else
+			splitLines->GetLines()->GetCellAtId( nbrLineId, nLinePts, linePtIds );
+#endif	// VTK_MAJOR_VERSION < 9
           newLinePtIds[0] = linePtIds[0];
           newLinePtIds[1] = linePtIds[1];
 
@@ -1061,8 +1094,11 @@ void vtkECMIntersectionPolyDataFilter::Impl
             newLinePtIds[1] = newPtId;
             }
 
+#if VTK_MAJOR_VERSION < 9
           splitLines->GetLines()->ReplaceCell( 3*nbrLineId, nLinePts, newLinePtIds );
-
+#else
+			splitLines->GetLines()->ReplaceCellAtId ( nbrLineId, nLinePts, newLinePtIds );
+#endif	// VTK_MAJOR_VERSION < 9
           this->PointEdgeMap[inputIndex]->erase( removalIterLower++ );
           }
         else

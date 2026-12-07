@@ -1,5 +1,11 @@
 A FAIRE : tester le vtkIntersectionPolyDataFilter de VTK 7, voir si de base il propose les services attendus (Inner, ...).
 
+Version 8.13.0 : 06/12/26
+================
+
+Portage VTK 9.7.2.
+
+
 Version 8.12.1 : 05/11/26
 ================
 
