@@ -71,7 +71,7 @@ void QtHardwareSelectionWindow::createGui ( )
 	trihedronCommand->SetRenderer (trihedronRenderer);
 	vtkTrihedron*	trihedron	= vtkTrihedron::New ( );
 	trihedron->PickableOff ( );
-	trihedronRenderer->AddActor (trihedron);
+	trihedronRenderer->AddViewProp (trihedron);
 	_renderWindow->SetNumberOfLayers (2);
 	_renderWindow->AddRenderer (trihedronRenderer);
 	_graphicWindow->SetRenderWindow (_renderWindow);
@@ -170,8 +170,7 @@ void QtHardwareSelectionWindow::sphereCallback ( )
 		vtkActor*			actor	= vtkActor::New ( );
 		mapper->SetInputConnection (sphere->GetOutputPort ( ));
 		actor->SetMapper (mapper);
-cout << __FILE__ << ' ' << __LINE__ << " SPH ACTOR ADDR=" << actor << endl;
-		_renderer->AddActor (actor);
+		_renderer->AddViewProp (actor);
 		_renderer->ResetCamera ( );
 		_renderWindow->Render ( );
 		_actors.push_back (actor);
@@ -229,8 +228,7 @@ void QtHardwareSelectionWindow::cylinderCallback ( )
 		vtkActor*			actor	= vtkActor::New ( );
 		mapper->SetInputConnection (filter->GetOutputPort ( ));
 		actor->SetMapper (mapper);
-cout << __FILE__ << ' ' << __LINE__ << " CYL ACTOR ADDR=" << actor << endl;
-		_renderer->AddActor (actor);
+		_renderer->AddViewProp (actor);
 		_renderer->ResetCamera ( );
 		_renderWindow->Render ( );
 		_actors.push_back (actor);

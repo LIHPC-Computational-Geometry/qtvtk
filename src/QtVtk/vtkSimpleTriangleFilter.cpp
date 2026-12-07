@@ -46,7 +46,11 @@ int vtkSimpleTriangleFilter::RequestData (vtkInformation* vtkNotUsed (request), 
 	const vtkIdType   polysNum   = input->GetNumberOfPolys ( );
 
 	vtkCellArray*   newPolys    = vtkCellArray::New ( );
+#if VTK_MAJOR_VERSION < 9
 	newPolys->Allocate (polysNum * 2, polysNum);
+#else
+	newPolys->AllocateExact (polysNum * 2, 3);
+#endif	// VTK_MAJOR_VERSION < 9
 	output->SetPolys (newPolys);
 	vtkIdType   npts        = 0;
 #if VTK_MAJOR_VERSION < 9  

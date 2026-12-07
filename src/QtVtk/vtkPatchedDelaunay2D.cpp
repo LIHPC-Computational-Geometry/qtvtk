@@ -436,7 +436,11 @@ void vtkPatchedDelaunay2D::CheckEdge(vtkIdType ptId, double x[3], vtkIdType p1,
   this->GetPoint(p2,x2);
 
   neighbors = vtkIdList::New();
+#if VTK_MAJOR_VERSION < 9
   neighbors->Allocate(2);
+#else
+  neighbors->Reserve(2);
+#endif	// VTK_MAJOR_VERSION < 9
 
   this->Mesh->GetCellEdgeNeighbors(tri,p1,p2,neighbors);
   numNei = neighbors->GetNumberOfIds();
@@ -567,8 +571,15 @@ int vtkPatchedDelaunay2D::RequestData(
     return 1;
     }
 
-  neighbors = vtkIdList::New(); neighbors->Allocate(2);
-  cells = vtkIdList::New(); cells->Allocate(64);
+  neighbors = vtkIdList::New(); 
+  cells = vtkIdList::New();
+#if VTK_MAJOR_VERSION < 9
+  neighbors->Allocate(2);
+  cells->Allocate(64);
+#else
+  neighbors->Reserve(2);
+  cells->Reserve(64);
+#endif	// VTK_MAJOR_VERSION < 9
 
   this->NumberOfDuplicatePoints = 0;
   this->NumberOfDegeneracies = 0;
@@ -644,8 +655,11 @@ int vtkPatchedDelaunay2D::RequestData(
     static_cast<vtkDoubleArray *>(points->GetData())->GetPointer(0);
 
   triangles = vtkCellArray::New();
+#if VTK_MAJOR_VERSION < 9
   triangles->Allocate(triangles->EstimateSize(2*numPoints,3));
-
+#else
+  triangles->AllocateEstimate(2*numPoints,3);
+#endif	// VTK_MAJOR_VERSION < 9
   //create bounding triangles (there are six)
   pts[0] = numPoints; pts[1] = numPoints + 1; pts[2] = numPoints + 2;
   triangles->InsertNextCell(3,pts);
@@ -822,9 +836,14 @@ int vtkPatchedDelaunay2D::RequestData(
     vtkIdType cellId, numNei, ap1, ap2, neighbor;
 
     vtkCellArray *alphaVerts = vtkCellArray::New();
-    alphaVerts->Allocate(numPoints);
     vtkCellArray *alphaLines = vtkCellArray::New();
+#if VTK_MAJOR_VERSION < 9
+    alphaVerts->Allocate(numPoints);
     alphaLines->Allocate(numPoints);
+#else
+    alphaVerts->AllocateEstimate(numPoints,1);
+    alphaLines->AllocateEstimate(numPoints, 2);
+#endif	// VTK_MAJOR_VERSION < 9
 
     char *pointUse = new char[numPoints+8];
     for (ptId=0; ptId < (numPoints+8); ptId++)
@@ -1144,10 +1163,11 @@ int vtkPatchedDelaunay2D::RequestData(
   else
     {
     vtkCellArray *alphaTriangles = vtkCellArray::New();
-    alphaTriangles->Allocate(numTriangles);
 #if VTK_MAJOR_VERSION < 9
+	alphaTriangles->Allocate(numTriangles);
     vtkIdType *alphaTriPts;
 #else 	// VTK_MAJOR_VERSION < 9
+	alphaTriangles->AllocateExact(numTriangles, 3);
 	const vtkIdType *alphaTriPts	= 0;
 #endif	// VTK_MAJOR_VERSION < 9
 
@@ -1271,20 +1291,36 @@ int vtkPatchedDelaunay2D::RecoverEdge(vtkIdType p1, vtkIdType p2)
 #endif	// VTK_MAJOR_VERSION < 9
   int success=0;
 
-  vtkIdList *cells=vtkIdList::New(); cells->Allocate(64);
-  vtkIdList *tris=vtkIdList::New(); tris->Allocate(64);
+  vtkIdList *cells=vtkIdList::New(); 
+  vtkIdList *tris=vtkIdList::New(); 
   vtkPolygon *rightPoly=vtkPolygon::New();
   vtkPolygon *leftPoly=vtkPolygon::New();
   vtkIdList *leftChain=leftPoly->GetPointIds();
   vtkIdList *rightChain=rightPoly->GetPointIds();
   vtkPoints *leftChainX=leftPoly->GetPoints();
   vtkPoints *rightChainX=rightPoly->GetPoints();
-  vtkIdList *neis=vtkIdList::New(); neis->Allocate(4);
-  vtkIdList *rightPtIds=vtkIdList::New(); rightPtIds->Allocate(64);
-  vtkIdList *leftPtIds=vtkIdList::New(); leftPtIds->Allocate(64);
-  vtkPoints *rightTriPts=vtkPoints::New(); rightTriPts->Allocate(64);
-  vtkPoints *leftTriPts=vtkPoints::New(); leftTriPts->Allocate(64);
-
+  vtkIdList *neis=vtkIdList::New(); 
+  vtkIdList *rightPtIds=vtkIdList::New(); 
+  vtkIdList *leftPtIds=vtkIdList::New(); 
+  vtkPoints *rightTriPts=vtkPoints::New(); 
+  vtkPoints *leftTriPts=vtkPoints::New(); 
+#if VTK_MAJOR_VERSION < 9
+	cells->Allocate(64);
+	tris->Allocate(64);
+	neis->Allocate(4);
+	rightPtIds->Allocate(64);
+	leftPtIds->Allocate(64);
+	rightTriPts->Allocate(64);
+	leftTriPts->Allocate(64);
+#else
+	cells->Reserve(64);
+	tris->Reserve(64);
+	neis->Reserve(4);
+	rightPtIds->Reserve(64);
+	leftPtIds->Reserve(64);
+	rightTriPts->Reserve(64);
+	leftTriPts->Reserve(64);
+#endif	// VTK_MAJOR_VERSION < 9 
   // Compute a split plane along (p1,p2) and parallel to the z-axis.
   //
   this->GetPoint(p1,p1X); p1X[2] = 0.0; //split plane point

@@ -633,9 +633,9 @@ void QtVtkIntrinsicTransformationPanel::showEvent (QShowEvent* event)
 		else
 		{
 			if (0 != _globalTrihedron)
-				_renderer->AddActor (_globalTrihedron);
+				_renderer->AddViewProp (_globalTrihedron);
 			if (0 != _localTrihedron)
-				_renderer->AddActor (_localTrihedron);
+				_renderer->AddViewProp (_localTrihedron);
 			if (0 != _renderer->GetRenderWindow ( ))
 				_renderer->GetRenderWindow ( )->Render ( );
 		}	// else if ((0 != _renderer) && (true == displayTrihedron ( )))
@@ -648,9 +648,9 @@ void QtVtkIntrinsicTransformationPanel::hideEvent (QHideEvent* event)
 	if ((0 != _renderer) && (true == displayTrihedron ( )))
 	{
 		if (0 != _globalTrihedron)
-			_renderer->RemoveActor (_globalTrihedron);
+			_renderer->RemoveViewProp (_globalTrihedron);
 		if (0 != _localTrihedron)
-			_renderer->RemoveActor (_localTrihedron);
+			_renderer->RemoveViewProp (_localTrihedron);
 		if (0 != _renderer->GetRenderWindow ( ))
 			_renderer->GetRenderWindow ( )->Render ( );
 	}	// if ((0 != _renderer) && (true == displayTrihedron ( )))
@@ -759,21 +759,21 @@ void QtVtkIntrinsicTransformationPanel::displayTrihedronsCallback ( )
 			if (0 == _localTrihedron)
 				_localTrihedron		= createTrihedron (false, _bounds);
 			
-			_renderer->AddActor (_globalTrihedron);
-			_renderer->AddActor (_localTrihedron);
+			_renderer->AddViewProp (_globalTrihedron);
+			_renderer->AddViewProp (_localTrihedron);
 			transformationModifiedCallback ( );
 		}	// if (true == displayTrihedron ( ))
 		else
 		{
 			if (0 != _globalTrihedron)
 			{
-				_renderer->RemoveActor (_globalTrihedron);
+				_renderer->RemoveViewProp (_globalTrihedron);
 				_globalTrihedron->Delete ( );
 				_globalTrihedron	= 0;
 			}	// if (0 != _globalTrihedron)
 			if (0 != _localTrihedron)
 			{
-				_renderer->RemoveActor (_localTrihedron);
+				_renderer->RemoveViewProp (_localTrihedron);
 				_localTrihedron->Delete ( );
 				_localTrihedron	= 0;
 			}	// if (0 != _localTrihedron)
