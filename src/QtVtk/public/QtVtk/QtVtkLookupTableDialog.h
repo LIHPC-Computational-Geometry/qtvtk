@@ -50,17 +50,35 @@ class QtVtkLookupTableDialog : public QDialog
     /**
      * Émis lorsque l'utilisateur clique sur "Appliquer".
 	 */
-    void lookupTableModified (const vtkLookupTable&);
+    void lookupTableModified (vtkLookupTable&);
+
+    /**
+     * Émis lorsque l'utilisateur clique sur "Fermer".
+	 */
+    void closed (QtVtkLookupTableDialog*);
 
 
 	protected :
 
     virtual void createGui ( );
 
+	/**
+	 * Envoit le signal "closed" avec en argument cette instance.
+	 */
+	virtual void accept ( );
+
 
 	private slots :
 
+	/**
+	 * Envoit le signal lookupTableModified lorsque l'utilisateur clique sur le bouton Appliquer
+	 */
     virtual void applyCallback ( );
+
+	/**
+	 * Envoit le signal "closed" avec en argument cette instance.
+	 */
+	virtual void closeEvent (QCloseEvent* event);
 
 
 	private :

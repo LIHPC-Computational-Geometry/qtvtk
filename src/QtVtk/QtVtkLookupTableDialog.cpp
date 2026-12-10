@@ -73,3 +73,16 @@ void QtVtkLookupTableDialog::applyCallback ( )
     emit lookupTableModified (*getLookupTable ( ));
 }	// QtVtkLookupTableDialog::applyCallback
 
+
+void QtVtkLookupTableDialog::accept ( )
+{
+	QDialog::accept ( );
+    emit closed (this);
+}	// QtVtkLookupTableDialog::accept
+
+
+void QtVtkLookupTableDialog::closeEvent (QCloseEvent* event)
+{
+	event->accept ( );
+    emit closed (this);
+}	// QtVtkLookupTableDialog::closeEvent

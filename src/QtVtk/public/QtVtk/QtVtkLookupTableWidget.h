@@ -90,7 +90,7 @@ class QtVtkLookupTableWidget : public QWidget
     /**
      * Émis à chaque modification de la table de couleur.
 	 */
-    void lookupTableChanged (const vtkLookupTable&);
+    void lookupTableChanged (vtkLookupTable&);
 
 
 	protected :

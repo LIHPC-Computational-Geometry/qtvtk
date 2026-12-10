@@ -24,7 +24,7 @@ class QtLookupTableTestWidget : public QMainWindow
 	private slots :
 	
 	void modifyLookupTableCallback ( );
-	void colorTableModifiedCallback (const vtkLookupTable&);
+	void colorTableModifiedCallback (vtkLookupTable&);
 
 
 	private :

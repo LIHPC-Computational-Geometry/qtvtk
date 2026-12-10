@@ -92,10 +92,10 @@ void QtLookupTableTestWidget::modifyLookupTableCallback ( )
 }	// QtLookupTableTestWidget::modifyLookupTableCallback
 
 
-void QtLookupTableTestWidget::colorTableModifiedCallback (const vtkLookupTable& lookupTable)
+void QtLookupTableTestWidget::colorTableModifiedCallback (vtkLookupTable& lookupTable)
 {
 	vtkLookupTable*	mapperLookupTable	= vtkLookupTable::SafeDownCast (_mapper->GetLookupTable ( ));
-	mapperLookupTable->DeepCopy ((vtkScalarsToColors*)&lookupTable);
+	mapperLookupTable->DeepCopy (&lookupTable);
 //mapperLookupTable->PrintSelf (cout, *vtkIndent::New ( ));
 	_graphicWidget->GetRenderWindow ( )->Render ( );
 }	// QtLookupTableTestWidget::colorTableModifiedCallback
